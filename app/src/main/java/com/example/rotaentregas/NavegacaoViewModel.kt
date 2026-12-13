@@ -10,6 +10,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import org.osmdroid.util.GeoPoint
 import java.util.Locale
+import kotlin.math.roundToInt
 
 fun falarDistancia(metros: Double): String {
     val distanciaMetros = metros.roundToInt()

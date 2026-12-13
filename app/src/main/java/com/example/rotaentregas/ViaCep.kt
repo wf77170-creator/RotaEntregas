@@ -8,7 +8,7 @@ import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
 
-internal data class EnderecoCep(
+data class EnderecoCep(
     val rua: String,
     val bairro: String,
     val cidade: String,

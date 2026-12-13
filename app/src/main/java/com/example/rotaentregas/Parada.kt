@@ -6,7 +6,7 @@ import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
 
-internal data class Parada(
+data class Parada(
     val id: String = UUID.randomUUID().toString(),
     val nome: String = "",
     val cep: String = "",

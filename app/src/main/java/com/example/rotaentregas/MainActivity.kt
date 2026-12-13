@@ -95,6 +95,9 @@ private fun TelaInicial() {
     val scope = rememberCoroutineScope()
     val executorRota = remember { Executors.newSingleThreadExecutor() }
     val handlerPrincipal = remember { Handler(Looper.getMainLooper()) }
+    val preferencias = remember(context) {
+        context.getSharedPreferences("rota_entregas_configuracoes", Context.MODE_PRIVATE)
+    }
     var estadoRota by remember { mutableStateOf(EstadoRota.PARADA) }
     var carregandoParadas by remember { mutableStateOf(true) }
     var erroArmazenamento by remember { mutableStateOf<String?>(null) }
@@ -113,9 +116,6 @@ private fun TelaInicial() {
         mutableStateOf(preferencias.getBoolean("autorizou_servicos_rota", false))
     }
     var versaoParadas by remember { mutableStateOf(0) }
-    val preferencias = remember(context) {
-        context.getSharedPreferences("rota_entregas_configuracoes", Context.MODE_PRIVATE)
-    }
     var consumoKmPorLitro by remember {
         mutableStateOf(preferencias.getString("consumo_km_litro", "").orEmpty())
     }
@@ -270,57 +270,57 @@ private fun TelaInicial() {
                     calculandoRota = false
                 }
             }
+        }
+    }
 
-            fun solicitarOtimizacao() {
-                if (autorizouServicosExternos) {
-                    otimizarRota()
-                } else {
-                    dialogoPrivacidade = true
-                }
-            }
+    fun solicitarOtimizacao() {
+        if (autorizouServicosExternos) {
+            otimizarRota()
+        } else {
+            dialogoPrivacidade = true
+        }
+    }
 
-            fun moverParadaRoteirizada(indice: Int, deslocamento: Int) {
-                val rotaAtual = rotaCalculada ?: return
-                val novoIndice = indice + deslocamento
-                if (novoIndice !in rotaAtual.paradas.indices || calculandoRota) return
+    fun moverParadaRoteirizada(indice: Int, deslocamento: Int) {
+        val rotaAtual = rotaCalculada ?: return
+        val novoIndice = indice + deslocamento
+        if (novoIndice !in rotaAtual.paradas.indices || calculandoRota) return
 
-                val novaOrdem = rotaAtual.paradas.toMutableList().apply {
-                    add(novoIndice, removeAt(indice))
-                }
-                val versaoSolicitada = versaoParadas
-                calculandoRota = true
-                erroRota = null
-                executorRota.execute {
-                    try {
-                        val recalculada = recalcularRotaNaOrdem(rotaAtual, novaOrdem)
-                        handlerPrincipal.post {
-                            if (versaoParadas == versaoSolicitada) {
-                                rotaCalculada = recalculada
-                            }
-                            calculandoRota = false
-                        }
-                    } catch (erro: IOException) {
-                        handlerPrincipal.post {
-                            if (versaoParadas == versaoSolicitada) {
-                                erroRota = erro.message ?: "Não foi possível recalcular a rota."
-                            }
-                            calculandoRota = false
-                        }
-                    } catch (erro: JSONException) {
-                        handlerPrincipal.post {
-                            if (versaoParadas == versaoSolicitada) {
-                                erroRota = "A resposta do serviço de rotas é inválida."
-                            }
-                            calculandoRota = false
-                        }
-                    } catch (erro: IllegalArgumentException) {
-                        handlerPrincipal.post {
-                            if (versaoParadas == versaoSolicitada) {
-                                erroRota = erro.message ?: "Não foi possível recalcular a rota."
-                            }
-                            calculandoRota = false
-                        }
+        val novaOrdem = rotaAtual.paradas.toMutableList().apply {
+            add(novoIndice, removeAt(indice))
+        }
+        val versaoSolicitada = versaoParadas
+        calculandoRota = true
+        erroRota = null
+        executorRota.execute {
+            try {
+                val recalculada = recalcularRotaNaOrdem(rotaAtual, novaOrdem)
+                handlerPrincipal.post {
+                    if (versaoParadas == versaoSolicitada) {
+                        rotaCalculada = recalculada
                     }
+                    calculandoRota = false
+                }
+            } catch (erro: IOException) {
+                handlerPrincipal.post {
+                    if (versaoParadas == versaoSolicitada) {
+                        erroRota = erro.message ?: "Não foi possível recalcular a rota."
+                    }
+                    calculandoRota = false
+                }
+            } catch (erro: JSONException) {
+                handlerPrincipal.post {
+                    if (versaoParadas == versaoSolicitada) {
+                        erroRota = "A resposta do serviço de rotas é inválida."
+                    }
+                    calculandoRota = false
+                }
+            } catch (erro: IllegalArgumentException) {
+                handlerPrincipal.post {
+                    if (versaoParadas == versaoSolicitada) {
+                        erroRota = erro.message ?: "Não foi possível recalcular a rota."
+                    }
+                    calculandoRota = false
                 }
             }
         }

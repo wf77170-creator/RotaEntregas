@@ -78,7 +78,7 @@ class Falador(context: Context) {
 
 // Moto virada para a direita ou, espelhada, para a esquerda.
 fun iconeMoto(context: Context, espelhar: Boolean): Drawable {
-    val original = ContextCompat.getDrawable(context, R.drawable.ic_moto)!!
+    val original = ContextCompat.getDrawable(context, R.drawable.ic_motorcycle)!!
     val tamanho = (48 * context.resources.displayMetrics.density).toInt()
     val bitmap = original.toBitmap(tamanho, tamanho)
     val final = if (espelhar) {

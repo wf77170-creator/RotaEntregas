@@ -141,7 +141,7 @@ fun TelaRota(vm: ParadasViewModel, onVoltar: () -> Unit) {
                     map.overlays.add(Marker(map).apply {
                         position = pos
                         title = "Você"
-                        icon = ContextCompat.getDrawable(context, R.drawable.ic_moto)
+                        icon = ContextCompat.getDrawable(context, R.drawable.ic_motorcycle)
                         setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
                     })
                 }
