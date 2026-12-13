@@ -38,26 +38,26 @@ object Instrucoes {
         val nomeRua = em(rua)
         val lado = lado(modificador)
         return when (tipo) {
-            "depart" -> "Siga$nameRua"
+            "depart" -> "Siga$nomeRua"
             "arrive" -> "Você chegou ao destino"
             "turn", "end of road" -> when {
                 lado != null -> "Vire $lado$nomeRua"
                 nomeRua.isNotEmpty() -> "Continue$nomeRua"
                 else -> "Continue pelo caminho"
             }
-            "new name", "continue" -> "Continue$nameRua"
-            "merge" -> "Acesse$nameRua"
-            "on ramp" -> "Entre na rampa$nameRua"
-            "off ramp" -> "Saia da via$nameRua"
-            "fork" -> if (lado != null) "Mantenha-se $lado$nameRua" else "Siga pela bifurcação$nameRua"
+            "new name", "continue" -> "Continue$nomeRua"
+            "merge" -> "Acesse$nomeRua"
+            "on ramp" -> "Entre na rampa$nomeRua"
+            "off ramp" -> "Saia da via$nomeRua"
+            "fork" -> if (lado != null) "Mantenha-se $lado$nomeRua" else "Siga pela bifurcação$nomeRua"
             "roundabout", "rotary", "roundabout turn" -> {
                 val numeroSaida = saida?.let { " na ${it}ª saída" }.orEmpty()
-                "Na rotatória$numeroSaida, siga$nameRua"
+                "Na rotatória$numeroSaida, siga$nomeRua"
             }
-            "exit rotary" -> "Saia da rotatória$nameRua"
-            "notification" -> "Atenção$nameRua"
-            "stop", "yield" -> "Pare e dê preferência$nameRua"
-            else -> if (lado != null) "Siga $lado$nameRua" else "Continue$nameRua"
+            "exit rotary" -> "Saia da rotatória$nomeRua"
+            "notification" -> "Atenção$nomeRua"
+            "stop", "yield" -> "Pare e dê preferência$nomeRua"
+            else -> if (lado != null) "Siga $lado$nomeRua" else "Continue$nomeRua"
         }
     }
 }
