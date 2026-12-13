@@ -1,5 +1,7 @@
 package com.example.rotaentregas
 
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import org.json.JSONException
 import org.json.JSONObject
 import java.io.IOException
@@ -39,5 +41,18 @@ internal fun consultarViaCep(cep: String): EnderecoCep {
         )
     } finally {
         conexao.disconnect()
+    }
+}
+
+object ViaCep {
+    suspend fun buscar(cep: String): EnderecoCep? = withContext(Dispatchers.IO) {
+        val limpo = cep.filter { it.isDigit() }
+        if (limpo.length != 8) return@withContext null
+
+        try {
+            consultarViaCep(limpo)
+        } catch (e: Exception) {
+            null
+        }
     }
 }
