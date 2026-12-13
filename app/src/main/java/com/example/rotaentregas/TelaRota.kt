@@ -3,6 +3,11 @@ package com.example.rotaentregas
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.Typeface
+import android.graphics.drawable.BitmapDrawable
 import android.location.Location
 import android.location.LocationListener
 import android.location.LocationManager
@@ -133,6 +138,8 @@ fun TelaRota(vm: ParadasViewModel, onVoltar: () -> Unit) {
                             position = GeoPoint(lat, lon)
                             title = "${i + 1}. ${p.nome}"
                             snippet = p.enderecoCompleto()
+                            icon = marcadorNumerado(context, i + 1)
+                            setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
                         })
                     }
                 }
@@ -189,10 +196,44 @@ fun TelaRota(vm: ParadasViewModel, onVoltar: () -> Unit) {
                     val litros = km / consumo
                     Text(String.format(Locale("pt", "BR"), "Gasto estimado: %.2f L · R$ %.2f", litros, litros * preco))
                 }
+                Text(
+                    "Sequência das entregas",
+                    style = MaterialTheme.typography.titleSmall
+                )
                 Column(modifier = Modifier.heightIn(max = 110.dp).verticalScroll(rememberScrollState())) {
-                    vm.paradas.forEachIndexed { i, p -> Text("${i + 1}. ${p.nome}") }
+                    vm.paradas.forEachIndexed { i, p ->
+                        Text("${i + 1}. ${p.nome.ifBlank { p.enderecoCompleto() }}")
+                    }
                 }
             }
         }
     }
+}
+
+private fun marcadorNumerado(context: Context, numero: Int): BitmapDrawable {
+    val tamanho = (40 * context.resources.displayMetrics.density).toInt().coerceAtLeast(40)
+    val bitmap = Bitmap.createBitmap(tamanho, tamanho, Bitmap.Config.ARGB_8888)
+    val canvas = Canvas(bitmap)
+    val centro = tamanho / 2f
+    val raio = tamanho * 0.46f
+    val densidade = context.resources.displayMetrics.density
+    val circulo = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = android.graphics.Color.parseColor("#1565C0")
+        style = Paint.Style.FILL
+    }
+    canvas.drawCircle(centro, centro, raio, circulo)
+    circulo.color = android.graphics.Color.WHITE
+    circulo.style = Paint.Style.STROKE
+    circulo.strokeWidth = 2.5f * densidade
+    canvas.drawCircle(centro, centro, raio - circulo.strokeWidth / 2f, circulo)
+
+    val texto = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = android.graphics.Color.WHITE
+        textAlign = Paint.Align.CENTER
+        textSize = tamanho * if (numero < 10) 0.52f else 0.4f
+        typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+    }
+    val baseline = centro - (texto.ascent() + texto.descent()) / 2f
+    canvas.drawText(numero.toString(), centro, baseline, texto)
+    return BitmapDrawable(context.resources, bitmap)
 }
